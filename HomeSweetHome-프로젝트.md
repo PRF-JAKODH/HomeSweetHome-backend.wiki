@@ -16,6 +16,8 @@
 
 ---
 
+## 🛏️ 상품
+
 ## 🗒️ 3. 기타 (Notes / Additional Info)
 
 

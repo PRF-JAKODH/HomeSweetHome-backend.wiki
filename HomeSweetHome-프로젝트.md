@@ -18,6 +18,8 @@
 
 ## 🛏️ 상품
 
+## 📝 커뮤니티 
+
 ## 🗒️ 3. 기타 (Notes / Additional Info)
 
 

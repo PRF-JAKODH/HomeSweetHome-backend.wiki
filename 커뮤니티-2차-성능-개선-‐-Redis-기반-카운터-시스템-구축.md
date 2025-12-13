@@ -29,7 +29,7 @@
 <img src="https://github.com/user-attachments/assets/2ec56d0b-5185-49fc-a048-1ea484bbb99e" width="400">
 
 전체 아키텍쳐
-<img width="400"src="https://github.com/user-attachments/assets/6dfe7748-0526-4522-a096-ada7cde52c31" />
+<img width="400" src="https://github.com/user-attachments/assets/6dfe7748-0526-4522-a096-ada7cde52c31" />
 
 
 ### 핵심 설계 원칙

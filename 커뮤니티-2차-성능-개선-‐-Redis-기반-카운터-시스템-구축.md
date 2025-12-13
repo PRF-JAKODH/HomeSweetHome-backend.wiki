@@ -9,7 +9,7 @@
 ## 1차 개선 이후 남은 문제
 
 ### DB 중심 구조의 한계
-<img src="https://github.com/user-attachments/assets/50cfea4b-89cf-499b-b5fb-2f8670ed66b6" width="400")
+<img src="https://github.com/user-attachments/assets/50cfea4b-89cf-499b-b5fb-2f8670ed66b6" width="400">
 
 
 
@@ -26,7 +26,7 @@
 
 ### 아키텍처 변경
 
-<img width="662" height="205" alt="image" src="https://github.com/user-attachments/assets/0a8be36d-0147-46a7-9119-88088d298c31" width="400">
+<img width="3220" height="885" alt="Alice and Bob Communication-2025-12-13-022017" src="https://github.com/user-attachments/assets/2ec56d0b-5185-49fc-a048-1ea484bbb99e" width="400">
 
 
 ### 핵심 설계 원칙

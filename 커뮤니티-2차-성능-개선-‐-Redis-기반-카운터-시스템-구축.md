@@ -376,6 +376,8 @@ public void warmupPopularPostsCache() {
 ### 결과 비교
 
 <img width="400" src="https://github.com/user-attachments/assets/cce71168-2e18-4943-bf97-7f358b9e60c6" />
+<img width="400" src="https://github.com/user-attachments/assets/e4b85c49-7074-4ec9-bb93-3723e598b7aa" />
+
 
 
 | 항목 | 1차 개선 (JPQL) | 2차 개선 (Redis) | 개선율 |

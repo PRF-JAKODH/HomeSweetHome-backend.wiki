@@ -27,7 +27,7 @@ List<CommunityPostResponse> responses = posts.stream()
     })
     .toList();
 
-// 10개 게시글 조회 시 → Redis 30번 호출!
+// 10개 게시글 조회 시 → Redis 30번 호출
 ```
 
 ### 2. COUNT 쿼리 부하
@@ -38,7 +38,7 @@ JPA의 `Page<T>`를 사용하면 자동으로 COUNT 쿼리가 실행됩니다.
 -- 실제 데이터 조회
 SELECT * FROM community_posts WHERE is_deleted = false ORDER BY created_at DESC LIMIT 10;
 
--- 자동 실행되는 COUNT 쿼리 (무거움!)
+-- 자동 실행되는 COUNT 쿼리 (무거움)
 SELECT COUNT(*) FROM community_posts WHERE is_deleted = false;
 ```
 
@@ -211,7 +211,7 @@ public class CommunityCountService {
 개선 전: 10개 게시글 조회 시 Redis 30번 호출
 개선 후: 10개 게시글 조회 시 Redis 3번 호출 (MGET)
 
-→ Redis 호출 90% 감소!
+→ Redis 호출 90% 감소
 ```
 
 ---

@@ -398,9 +398,8 @@ Redis 기반 카운터 시스템으로 성능이향상되었지만 개선할 부
 1. **게시글 목록 조회 시 N+1 문제**: 각 게시글마다 Redis 호출
 2. **DB COUNT 쿼리 부하**: 페이지네이션 시 전체 개수 조회
 3. **복합 인덱스 부재**: 게시글 목록 조회 시 Full Table Scan
-4. **커넥션풀 부족** 부하테스트 시 커넥션풀 부족 문제 
-<img width="400" src="https://github.com/user-attachments/assets/208a1b73-863c-4cc7-82cd-b145ad958d17" />
-
+4. **커넥션풀 부족**: 부하테스트 시 커넥션풀 부족 문제 
+<img width="400" src="https://github.com/user-attachments/assets/162ff496-cf1e-4172-8d92-89575997d1a2" />
 이러한 문제들은 [3차 성능 개선 (DB 쿼리 최적화 및 캐싱 전략)](커뮤니티-3차-성능-개선-‐-DB-쿼리-최적화-및-캐싱-전략)에서 해결합니다.
 
 ---

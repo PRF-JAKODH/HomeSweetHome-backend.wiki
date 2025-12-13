@@ -368,7 +368,8 @@ public void warmupPopularPostsCache() {
 
 ## 전체 아키텍처 요약
 
-![Alice and Bob Communication-2025-12-13-021048](https://github.com/user-attachments/assets/7f48b2fe-2791-4aa9-a1f5-5b20c1490d22  width="400")
+<img src="https://github.com/user-attachments/assets/9d5d2582-4802-41c3-95ad-30dc959b7793" width="600">
+
 
 ---
 

@@ -11,6 +11,7 @@
 <img width="260" height="400" alt="image" src="https://github.com/user-attachments/assets/edcff33d-55ca-4aff-b785-b13e279272fd" />
 
 이를 해결하기 위해 FULL TEXT SEARCH를 도입하기로 결정했습니다.
+
 (ELASTIC SEARCH 도입도 가능하였으나, 현재 사용 중인 MySQL로 해결하고 싶어서 도입하지는 않았습니다)
 
 ## 3. FTS 개념과 작동 원리

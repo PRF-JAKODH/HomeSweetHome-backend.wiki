@@ -31,6 +31,7 @@
 ### 성능 개선
 - [[성능 개선] 1차 ‐ ZeroOffsetItemReader를 도입을 통한 대량 데이터 처리 구조 개선](%5B성능-개선%5D-1차-‐-ZeroOffsetItemReader를-도입을-통한-대량-데이터-처리-구조-개선)
 - [[성능 개선] 2차 ‐ 대규모 배치 병목 분석 및 구조 개선]([성능-개선]-2차-‐-대규모-배치-병목-분석-및-구조-개선)
+- [[성능 개선] 3차 - Hibernate Batch Insert의 한계와 Bulk Insert 전환]([성능-개선]-3차-‐-Hibernate-Batch-Insert의-한계와-Bulk-Insert-전환)
 
 ## 알림
 ### 구조 개선

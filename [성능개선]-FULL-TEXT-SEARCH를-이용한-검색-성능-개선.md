@@ -171,7 +171,9 @@ FTS 적용 이후 INSERT의 시간이 크게 증가한 사실을 알게 되었�
 <img width="500" height="236" alt="image" src="https://github.com/user-attachments/assets/c84c0efe-24cf-4879-a66f-9d5a5e3d109c" />
 <img width="492" height="219" alt="image" src="https://github.com/user-attachments/assets/0826d89e-c70a-4f25-b402-fc658b4989ef" />
 
-이를 확인해보니, FTS 적용 이후 데이터가 들어오면 해당 데이터를 토큰화 작업을 CPU에서 진행해야 하기 때문에 대규모 데이터 INSERT 시 위 이미지처럼 DB 부하가 급증하게 되었습니다.
+이를 확인해보니, FTS 적용 이후 데이터가 들어오면 해당 데이터를 토큰화 작업을 CPU에서 진행해야 하기 때문에,
+
+대규모 데이터 INSERT 시 위 이미지처럼 DB 부하가 급증하게 되었습니다.
 
 `Disk read/write` 작업 부하와 CPU 사용률이 모두 2배 이상 증가하게 되었고, 이로 인해 테스트를 하기 위해 데이터 셋업 시간이 매우 증가하게 되었습니다.
 

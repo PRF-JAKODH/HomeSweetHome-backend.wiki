@@ -53,7 +53,7 @@
 ### 들어가며
 
 - [[기능 소개] 채팅 기능 소개]([기능소개]-채팅-기능-소개)
-- [[이론] WebSocket + STOMP원리]([이론]-WebSocket-+-STOMP원리)
+- [[이론] WebSocket + STOMP 원리]([이론]-WebSocket-+-STOMP-원리)
 
 ### 구조 개선
 

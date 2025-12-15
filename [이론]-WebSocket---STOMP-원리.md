@@ -180,6 +180,11 @@ Spring에서는 **메시지의 처리 주체를 구분하기 위해 Prefix를 �
   → *메시지 라우팅*
   → *브로드캐스트 구조 이해*
 
+
+### 동작 흐름
+<img width="1000" height="1400" alt="image" src="https://github.com/user-attachments/assets/aea3b06c-0620-4fa1-acb4-10d169f4c670" />
+
+
 ---
 
 [참고자료] 

@@ -151,4 +151,33 @@ _EXPLAIN QUERY를 이용하여 해당 쿼리가 제대로 FTS 인덱스를 타�
 
 이때 데이터의 개수를 증가시키면서 테스트를 할 때 데이터가 300만개부터 Docker에서 실행되던 MySQL이 테스트를 버티지 못하고 DOWN 되는 일이 발생하였습니다.
 
+<img width="485" height="220" alt="image" src="https://github.com/user-attachments/assets/c3050f8a-b8bc-4a42-93f1-b78e14e75b33" />
 
+원인을 분석해본 결과 데이터의 개수가 늘어나면서 N-gram 토큰의 개수가 너무 많아져서 DB CPU의 연산 횟수가 늘어나면서 CPU 부하가 급증하고 있다는 것을 알게 되었습니다.
+
+<img width="442" height="122" alt="image" src="https://github.com/user-attachments/assets/e2129722-b580-4217-b08e-befa1562f6c5" />
+
+-> 토큰의 개수가 1억 8천개 정도 생성된 모습
+
+이를 해결하기 위해 `N-gram`의 크기를 3으로 올려 보았지만 큰 효과를 보진 못했습니다.
+
+현재 서비스는 대규모 이커머스 서비스로 가정하고 목표 데이터 개수를 5000만개로 정했기 때문에 데이터의 개수를 더 줄이기도 힘든 상황이었습니다.
+
+### 5.2 대규모 INSERT 시 성능 저하 발생
+현재 테스트를 위해 상품 데이터를 300만개 씩 DB에 저장하고 있었습니다.
+
+FTS 적용 이후 INSERT의 시간이 크게 증가한 사실을 알게 되었습니다.
+
+<img width="526" height="256" alt="image" src="https://github.com/user-attachments/assets/c84c0efe-24cf-4879-a66f-9d5a5e3d109c" />
+<img width="492" height="219" alt="image" src="https://github.com/user-attachments/assets/0826d89e-c70a-4f25-b402-fc658b4989ef" />
+
+이를 확인해보니, FTS 적용 이후 데이터가 들어오면 해당 데이터를 토큰화 작업을 CPU에서 진행해야 하기 때문에 대규모 데이터 INSERT 시 위 이미지처럼 DB 부하가 급증하게 되었습니다.
+
+`Disk read/write` 작업 부하와 CPU 사용률이 모두 2배 이상 증가하게 되었고, 이로 인해 테스트를 하기 위해 데이터 셋업 시간이 매우 증가하게 되었습니다.
+
+## 해결 방법
+이러한 한계로 인해 검색용 DB를 따로 구축하는 것을 고려했습니다.
+
+바로 `Elasticsearch`를 도입하기로 결정했는데요, FTS를 사용해서는 5000만 건의 데이터를 검색하기에는 명확한 한계점이 있었습니다.
+
+이후 문서에서 `Elasticsearch` 도입기와 성능 분석, 운영 과정까지 다룰 예정입니다.

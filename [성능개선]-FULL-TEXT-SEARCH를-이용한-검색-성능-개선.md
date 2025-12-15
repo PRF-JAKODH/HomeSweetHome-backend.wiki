@@ -7,6 +7,7 @@
 기존에는 LIKE 쿼리를 이용해서 상품명을 이용한 상품 검색을 구현했습니다.
 
 이때 `EXPLAIN QUERY`를 이용하여 쿼리를 분석한 결과 `FULL TABLE SCAN`이 발생하고 있다는 것을 알게 되었고, 이로 인해 슬로우 쿼리가 발생하게 됨을 알게 되었습니다.
+
 <img width="260" height="400" alt="image" src="https://github.com/user-attachments/assets/edcff33d-55ca-4aff-b785-b13e279272fd" />
 
 이를 해결하기 위해 FULL TEXT SEARCH를 도입하기로 결정했습니다.

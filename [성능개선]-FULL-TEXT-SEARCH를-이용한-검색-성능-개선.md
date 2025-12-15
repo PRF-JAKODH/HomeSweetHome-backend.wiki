@@ -66,6 +66,70 @@ FTS 종류는 다음과 같습니다.
 
 _EXPLAIN QUERY를 이용하여 해당 쿼리가 제대로 FTS 인덱스를 타고 있는지 확인했습니다 (좌측 이미지 참고)_
 
+**FTS 쿼리 분석 결과**
+```text
+-> Limit: 12 row(s)
+   (cost=1.04 rows=1)
+   (actual time=914..914 rows=12 loops=1)
+
+    -> Sort row IDs: p.created_at DESC 
+       limit input to 12 row(s)
+       (cost=1.04 rows=1)
+       (actual time=914..914 rows=12 loops=1)
+
+        -> Filter:
+             (p.status = 'ON_SALE')
+             AND
+             (MATCH(p.name, p.brand, p.description)
+                AGAINST ('프레임' IN BOOLEAN MODE))
+           (cost=1.04 rows=1)
+           (actual time=97.4..869 rows=551000 loops=1)
+
+            -> Full-text index search on p 
+               using ft_idx_product_search
+               (name='프레임')
+               (cost=1.04 rows=1)
+               (actual time=97.4..817 rows=551000 loops=1)
+
+-> Select #2 (AVG rating)
+    -> Aggregate: avg(r.rating)
+       (actual time=0.0083 loops=12)
+       -> Index lookup on r(product_id = p.product_id)
+
+-> Select #3 (COUNT review)
+    -> Aggregate: count(r2.review_id)
+       (actual time=0.001 loops=12)
+       -> Covering index lookup on r2(product_id = p.product_id)
+```
+
+**LIKE 쿼리 분석 결과**
+```text
+-> Limit: 12 row(s)
+   (cost=463660 rows=12)
+   (actual time=8635..8635 rows=12 loops=1)
+
+    -> Filter:
+         (p.name LIKE '%침대프레임%')
+       (cost=463660 rows=199856)
+       (actual time=8635..8635 rows=12 loops=1)
+
+        -> Index range scan on p 
+           using idx_products_status_created_at
+           index condition: (p.status = 'ON_SALE')
+           (cost=463660 rows=1.8e+6)
+           (actual time=0.722..8107 rows=2.83e+6 loops=1)
+
+-> Select #2 (AVG rating)
+    -> Aggregate: avg(r.rating)
+       (actual time=0.0514 loops=12)
+       -> Index lookup on r(product_id = p.product_id)
+
+-> Select #3 (COUNT review)
+    -> Aggregate: count(r2.review_id)
+       (actual time=0.001 loops=12)
+       -> Covering index lookup on r2(product_id = p.product_id)
+```
+
 데이터의 개수는 상품 기준 `300만개`로 테스트를 진행했습니다.
 
 * 탐색한 ROW 
@@ -77,6 +141,7 @@ _EXPLAIN QUERY를 이용하여 해당 쿼리가 제대로 FTS 인덱스를 타�
 
 실행 결과 실행 시간 기준으로 20배 정도의 성능 향상이 있었습니다.
 
+## 5. 부하 테스트 도중 마주친 FTS의 한계
 
 
 

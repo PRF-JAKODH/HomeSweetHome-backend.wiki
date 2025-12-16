@@ -74,9 +74,9 @@ node validation exception
 
 Elasticsearch는 Lucene 기반으로 동작하며, 인덱스 세그먼트를 메모리 맵 방식으로 로드하여 검색 성능을 확보하기 때문에 Elasticsearch에 무제한 주소 공간이 필요합니다.
 
-### 2.3 해결 방법
-
 <img width="870" height="256" alt="image" src="https://github.com/user-attachments/assets/6015fa05-2ace-4413-8909-329f084c49f2" />
+
+### 2.3 해결 방법
 
 해결 방법은 공식 문서를 참고하여 `vm.max_map_count`의 크기를 `262144` 이상으로 설정하였습니다.
 

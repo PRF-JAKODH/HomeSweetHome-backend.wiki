@@ -53,6 +53,7 @@ Elasticsearch는 노드의 개수를 늘리거나, 샤드의 개수를 늘리는
 - `하드웨어 스펙`: 테스트를 진행하면서 계속 변경되어 각 테스트 별로 기재할 예정
 - `1일 평균 RPS`: 100회
 - `목표 상품 데이터 개수`: 5000만개
+- `목표 P95 응답속도`: 2초 이내
 
 ### 2.2 단일 노드 조건에서 부하 테스트
 Elasticsearch는 하드웨어 조건이 상당히 중요합니다. 
@@ -172,4 +173,38 @@ Search worker의 개수가 `fixed`로 정해져 있기 때문에 처리량을 �
 
 Replica 노드 1개만 추가하더라도 압도적인 성능 차이를 확인할 수 있었습니다.
 이후 프라이머리 샤드도 추가해보았습니다.
+
+### 2.5 프라이머리 샤드 설정
+
+**테스트 조건**
+
+* `Spring Server` : m7i.large
+* `Elasticsearch DB` : t3.medium
+* `Document` : 1000만개
+* `Node` : 단일 노드
+* `Shard` : `2 Primary`, `2 Replica`
+
+**테스트 결과**
+
+<img width="600" height="500" alt="image" src="https://github.com/user-attachments/assets/c815099e-e208-4f46-aca2-5d3a5a20772f" />
+
+이전 P95 = 3.79s에서 P95 = 1.43s까지 개선됨을 확인할 수 있었습니다.
+
+이후에는 데이터의 개수를 선형적으로 늘리면서 부하 테스트를 진행해보았습니다.
+
+**테스트 조건**
+
+* `Spring Server` : m7i.large
+* `Elasticsearch DB` : t3.medium
+* `Document` : 2500만개
+* `Node` : 단일 노드
+* `Shard` : `2 Primary`, `2 Replica`
+
+<img width="600" height="500" alt="image" src="https://github.com/user-attachments/assets/c055fdb3-8b23-4262-a843-33c802796348" />
+
+데이터의 개수를 2500만개로 올리고 동일한 시나리오로 테스트를 진행했습니다.
+
+위와 같이 k6 테스트 결과 P95 = 15.14s를 확인할 수 있었습니다.
+
+_Elasticsearch 도입으로 인한 검색 성능 개선 2부에서 계속....._
 

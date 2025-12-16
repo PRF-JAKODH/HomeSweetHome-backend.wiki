@@ -17,6 +17,7 @@
 - [[성능 개선] FULL TEXT SEARCH를 이용한 검색 개선]([성능개선]-FULL-TEXT-SEARCH를-이용한-검색-성능-개선)
 - [[성능 개선] Elasticsearch 도입으로 인한 검색 성능 개선 1부]([성능개선]-Elasticsearch-도입으로-인한-검색-성능-개선-1부)
 - [[성능 개선] Elasticsearch 도입으로 인한 검색 성능 개선 2부]([성능개선]-Elasticsearch-도입으로-인한-검색-성능-개선-2부)
+- [[성능 개선] Elasticsearch 도입으로 인한 검색 성능 개선 3부]([성능개선]-Elasticsearch-도입으로-인한-검색-성능-개선-3부)
 
 ---
 

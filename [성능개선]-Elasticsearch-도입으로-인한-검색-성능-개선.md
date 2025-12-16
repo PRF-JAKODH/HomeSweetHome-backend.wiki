@@ -115,7 +115,33 @@ export const options = {
 `CPU 사용률`은 **100**%에 근접하고 있었고, 원인은 `Search Worker Thread`를 모두 할당하고 있음을 지표를 통해 알게 되었습니다.
 
 ### 2.3 검색 스레드?
-`Elasticsearch Exporter` 지표에서 나왔던 `Search Thread`가 어떻게 할당되는지 **Elasticsearch 구조**를 통해 알아봅시다
+`Elasticsearch Exporter` 지표에서 나왔던 `Search Thread`가 어떻게 할당되는지 **Elasticsearch 구조**를 통해 알아봅시다.
 
+<img width="521" height="245" alt="검색스레드 drawio" src="https://github.com/user-attachments/assets/5fb173e0-e4a6-44ef-8196-42e60d8242d5" />
 
+위 구조는 부하 테스트에서 쿼리를 일정하게 요청했을 때 Elasticsearch가 쿼리를 처리하는 과정을 보여주고 있습니다.
+
+Search Worker는 검색 요청을 실제로 실행하는 CPU 스레드입니다.
+
+```yaml
+thread_pool:
+  search:
+    type: fixed
+    size: (CPU 코어 수 * 3 / 2) + 1
+    queue_size: 1000
+```
+
+위 설정은 `thread_pool` 구조로, `type`은 `fixed`, `size`는 `(CPU 코어 수 * 3 / 2) + 1`임을 알 수 있습니다.
+
+왜 search thread는 `fixed` 타입일까요?
+
+우선 type에는 `fixed(고정)`, `scaling(가변)`이 있습니다.
+
+만일 `search worker`의 타입을 `scaling`으로 한다면, 부하에 따라 스레드를 늘렸다가 줄일 수 있게 되는데요
+
+이때 트래픽이 순간 폭증하게 되면 `search worker` 수가 급증하게 되면서, context switching 작업이 증가하게 되고 이는 전체 노드를 다운시킬 수 있습니다.
+
+이러한 문제를 방지하기 위해 `search worker` 수를 고정시키고 `thread queue`를 두어 응답 속도가 느려지더라도 노드가 다운되지 않게 설정이 되어 있다는 것을 알게 되었습니다.
+
+### 2.4 샤드 설정
 

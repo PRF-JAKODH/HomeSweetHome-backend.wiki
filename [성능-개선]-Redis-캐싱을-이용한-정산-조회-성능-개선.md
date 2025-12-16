@@ -108,10 +108,39 @@ data_sent......................: 9.2 MB 30 kB/s
 - API 응답 시 Page 객체 재조립
 
 ### 6.3 Projection 기반 통계 DTO 적용
+기존에는 Entity 대신 Projection 인터페이스로 처리했습니다.
 ``` java
 public interface SettlementStatsProjection {
     Long getTotalCount();
     Long getCompletedCount();
 }
 ```
-- Entity 대신 Projection 사용
+그러나 캐싱 및 안정성을 고려하여 DTO 기반 구조로 전환했습니다.
+``` java
+public record SettlementStatsDTO {
+     long totalCount,
+     long completedCount
+}
+```
+- null 반환 이슈 제거
+- Redis 직렬화/역직렬화 안정성 확보
+- 통계 데이터 캐싱에 적합한 구조로 개선  
+## 7. 개선 결과
+### 7.1 성능 비교
+
+항목 | 개선 전 | 개선 후
+-- | -- | --
+p95 응답 시간 | 최대 60초 | 30ms
+실패율 | 최대 75% | 0%
+RPS | 6~8/s | 75/s 이상 안정
+DB Connection | 고갈 | 안정
+Dropped Iteration | 다수 | 없음
+
+## 8. 최종 결론
+- 정산 조회는 DB 조회 중심 구조에 적합하지 않은 영역
+- 데이터 변경 주기와 조회 패턴을 고려한 Redis 캐싱이 필수
+- 캐싱 + DTO 기반 구조 전환으로  
+  - 성능
+  - 안정성
+  - SLA(p95 < 1500ms)  
+를 모두 만족

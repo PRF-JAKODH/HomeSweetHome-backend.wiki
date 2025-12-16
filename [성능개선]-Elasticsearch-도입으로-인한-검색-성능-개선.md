@@ -12,7 +12,7 @@
 * output: 필터링 한 데이터를 Elasticsearch에 저장합니다.
 
 ### 1.1.1 Bulk API
-전체 색인 과정에서 Bulk API를 사용하였습니다.
+전체 색인 과정에서 `Bulk API`를 사용하였습니다.
 
 `Bulk API`는 데이터 CRUD 작업 시에 REST API를 호출해 하나하나 도큐먼트를 요청하는 것이 아닌, `BULK`로 한 번에 요청하는 것을 의미합니다.
 
@@ -30,4 +30,92 @@ Elasticsearch 동기화 과정은 전체 색인 뿐만 아니라 부분 색인 �
 ### 1.2.1 부분 색인 구조
 <img width="601" height="70" alt="부분색인 drawio" src="https://github.com/user-attachments/assets/afad317f-ff58-48e2-973a-819f50d5cfa6" />
 
-## 2. 성능 테스트
+## 2. 성능 테스트에 앞서
+Elasticsearch는 노드의 개수를 늘리거나, 샤드의 개수를 늘리는 `Scale-Out`(수평 확장)으로 인한 병렬 처리에 최적화 되어 있습니다.
+
+단건 쿼리 요청 시 기존 100 ~ 200ms에서 30 ~ 50ms로 크게 응답 속도가 줄어들었으나, 부하 테스트에서도 결과가 개선되었는지 살펴보겠습니다.
+
+### 2.1 부하 테스트 목표
+<img width="623" height="263" alt="image" src="https://github.com/user-attachments/assets/c6a280e5-1ca5-40db-bf4a-78d83c51dfbf" />
+
+이번 프로젝트는 **오늘의 집** 이커머스 서비스와 같이 대규모 트래픽에서의 안정적인 성능을 목표로 했기 때문에 오늘의 집 **MAU와 비슷한 기준**으로 설정했습니다.
+
+첨부한 사진에 따르면 오늘의 집은 코로나 시기 `MAU`가 590만 정도 추정이 된다는 것을 알게 되었습니다.
+
+이때 평균적으로 `MAU` 사용자의 20%를 `DAU`로 설정하여 약 100만으로 DAU를 설정했습니다.
+
+이후 `RPS`를 계산하기 위해 1명당 평균 10회의 상품 검색을 한다고 가정을 하였습니다.
+
+이때 1일 평균 `RPS`를 계산해보면 100만 * 10(회) / 86400 = 115 rps
+
+최종적으로는 평균 `RPS`를 100으로 잡고 부하 테스트를 진행하도록 결정했습니다.
+
+- `하드웨어 스펙`: 테스트를 진행하면서 계속 변경되어 각 테스트 별로 기재할 예정
+- `1일 평균 RPS`: 100회
+- `목표 상품 데이터 개수`: 5000만개
+
+### 2.2 단일 노드 조건에서 부하 테스트
+Elasticsearch는 하드웨어 조건이 상당히 중요합니다. 
+
+그렇게 때문에 각 부하 테스트 별로 하드웨어 스펙을 기재하도록 하겠습니다.
+
+**하드웨어 스펙**
+
+* `Spring Server` : m7i.large
+* `Elasticsearch DB` : t3.medium
+* `Document` : 1000만개
+* `Node` : 단일 노드
+* `Shard` : 단일 샤드
+
+**테스트 시나리오**
+
+```javascript
+export const options = {
+    scenarios: {
+        average_rps: {
+            executor: "constant-arrival-rate",
+            rate: 100,
+            timeUnit: "1s",
+            duration: "3m",
+            preAllocatedVUs: 600,
+            maxVUs: 2000
+        }
+    }
+};
+```
+
+- 1초마다 100 rps를 꾸준히 보내는 테스트 시나리오
+- 검색어는 짧은 검색어(60%), 중간 길이 검색어(30%), 롱테일 검색어(10%)로 설정
+- 총 검색어 개수는 62,500개의 임의의 검색어풀에서 요청을 보내도록 설정
+
+**테스트 결과**
+- k6
+<img width="600" height="500" alt="image" src="https://github.com/user-attachments/assets/9115f775-ca84-481d-9f8c-cc0d8be616c6" />
+
+- Spring Boot
+<img width="1000" height="300" alt="image" src="https://github.com/user-attachments/assets/ce221f7e-875d-4a98-8a6e-18bb0425d3b1" />
+
+- ElasticSearch
+<img width="300" height="250" alt="image" src="https://github.com/user-attachments/assets/70e4965a-bb09-46e1-874b-d00da8eca1a3" />
+<img width="450" height="250" alt="image" src="https://github.com/user-attachments/assets/1e5fc6e4-91d0-4547-bb5c-e7faa97955ae" />
+
+**k6 결과**
+- `min` = 785.63ms
+- `P(95)` = 59.99s
+- `dropped_iterations` = 54364
+
+
+**부하 원인**
+우선 `Spring Server`가 요청량을 버티지 못하는 것인지 확인했습니다.
+
+이때 `Spring Server`의 `CPU 사용량`은 0.03 이하였고, `Heap Used` 지표도 매우 정상적이었습니다.
+
+유일한 부하 지점은 Elasticsearch의 `CPU 사용률`이었습니다.
+
+`CPU 사용률`은 **100**%에 근접하고 있었고, 원인은 `Search Worker Thread`를 모두 할당하고 있음을 지표를 통해 알게 되었습니다.
+
+### 2.3 검색 스레드?
+`Elasticsearch Exporter` 지표에서 나왔던 `Search Thread`가 어떻게 할당되는지 **Elasticsearch 구조**를 통해 알아봅시다
+
+
+

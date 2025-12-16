@@ -86,3 +86,30 @@ vm.max_map_count=262144
 ```
 
 위와 같이 적용해야 노드를 재시작 해도 영구 반영이 됩니다.
+
+## 3. 그 외 설정
+지금부터의 설정은 직접 에러를 마주치진 않았지만, 공식 문서를 참고해서 설정을 진행했습니다.
+
+### 3.1 TCP 재전송 타임아웃 줄이기
+먼지 이 설정은 리눅에만 해당하고, EC2 인스턴스를 Amazon Linux 2023을 사용했기 때문에 아래와 같은 설정을 진행했습니다.
+
+[공식문서] https://www.elastic.co/docs/deploy-manage/deploy/self-managed/system-config-tcpretries
+
+<img width="896" height="558" alt="image" src="https://github.com/user-attachments/assets/7cf9c2f6-d260-48f0-94f1-a1222c5e6b38" />
+
+
+### 3.2 Disable Swapping
+
+[공식문서] https://www.elastic.co/docs/deploy-manage/deploy/self-managed/setup-configuration-memory
+
+<img width="906" height="369" alt="image" src="https://github.com/user-attachments/assets/9f1bfd47-feb6-4ee1-aee0-c2f3fabf478f" />
+
+```yaml
+version: '3.8'
+
+services:
+  es-data-4:
+========= 생략 ===========
+      # 파일 디스크립터 제한 해제
+      - bootstrap.memory_lock=true
+```

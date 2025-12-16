@@ -150,5 +150,186 @@ ILM 설정 이후에는 조건 3개 중 하나라도 만족하면 위와 같이 
 이때 CPU 부하를 분산시키기 위해 2대의 코디네이터 노드를 추가하여 테스트한 결과 최종 P95 = 3초대를 확인할 수 있었습니다.
 
 ### 3.3 노드 개수를 늘리기 이전 고민했던 부분
+노드의 개수를 무한정 늘리면 분명한 성능 개선을 할 수 있습니다.
 
+하지만 노드의 개수를 추가할 수록 비용적인 부분을 고려하지 않을 수 없습니다.
 
+데이터 노드로 사용했던 EC2 인스턴스는 `m5a.2xlarge`로 시간당 요금이 `USD 0.344` 발생하게 됩니다.
+
+따라서 노드를 추가하기 이전 여러 매트릭을 수집하면서 최적화 할 부분을 찾으려고 노력했습니다.
+
+### 3.4 슬로우 쿼리 발생 여부
+먼저 요청 당 어떠한 쿼리가 발생하는지 파악해야 했습니다.
+
+```http
+PUT products/_settings
+{
+  "index.search.slowlog.threshold.query.warn": "50ms",
+  "index.search.slowlog.threshold.query.info": "20ms",
+  "index.search.slowlog.threshold.query.debug": "10ms",
+  "index.search.slowlog.threshold.query.trace": "0ms"
+}
+```
+
+```json
+{
+  "from": 0,
+  "size": 21,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "term": {
+            "status": { "value": "ON_SALE" }
+          }
+        }
+      ],
+      "should": [
+        {
+          "multi_match": {
+            "query": "의자",
+            "fields": ["category_name^2.0", "name^3.0"],
+            "prefix_length": 1
+          }
+        }
+      ],
+      "minimum_should_match": "1",
+      "boost": 1.0
+    }
+  },
+  "version": true,
+  "sort": [
+    { "created_at": { "order": "desc", "missing": "_last" } },
+    { "product_id": { "order": "asc" } }
+  ]
+}
+```
+
+위와 같이 발생하는 쿼리를 디버깅 하여 이를 쿼리 프로파일을 진행했습니다.
+
+```json
+{
+  "took": 294,
+  "timed_out": false,
+  "_shards": {
+    "total": 5,
+    "successful": 5,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 10000,
+      "relation": "gte"
+    },
+    "max_score": null,
+    "hits": [
+      {
+        "_index": "products",
+        "_id": "159762",
+        "_score": null,
+        "_source": {
+          "review_count": 3,
+          "shipping_price": 23686,
+          "base_price": 2814434,
+          "sale_price": 2701856,
+--------------- 생략 --------------- 
+```
+
+위에서 주목해야 하는 값은 `"took"`로 평균 실행 시간이 `294ms`로 측정되었습니다.
+
+위 결과로 인해 쿼리 실행 시간이 목표치에 근접하여 있다는 것을 확인하였습니다.
+
+### 3.5 Shard의 크기와 Segment의 개수
+샤드의 크기가 너무 크거나 Segment의 개수가 너무 많은지도 파악했습니다.
+
+```
+index                                                              shard prirep state      docs   store dataset ip          node
+products                                                           0     p      STARTED 7996441   2.1gb   2.1gb 10.0.4.49   es-node-1
+products                                                           0     r      STARTED 7996441   2.1gb   2.1gb 10.0.9.215  es-node-2
+products                                                           1     p      STARTED 8000218   2.1gb   2.1gb 10.0.14.243 es-node-3
+products                                                           1     r      STARTED 8000218   2.1gb   2.1gb 10.0.4.49   es-node-1
+products                                                           2     p      STARTED 7998643   2.1gb   2.1gb 10.0.0.23   es-node-5
+products                                                           2     r      STARTED 7998643   2.1gb   2.1gb 10.0.14.216 es-node-4
+products                                                           3     r      STARTED 7999473   2.1gb   2.1gb 10.0.0.23   es-node-5
+products                                                           3     p      STARTED 7999473   2.1gb   2.1gb 10.0.14.216 es-node-4
+products                                                           4     r      STARTED 8005225   2.1gb   2.1gb 10.0.14.243 es-node-3
+products                                                           4     p      STARTED 8005225   2.1gb   2.1gb 10.0.9.215  es-node-2
+```
+이때 각 인덱스 별 크기가 2.1gb로 권장 크기 내에 값이라고 판단하였습니다.
+
+### 3.6 요청량 대비 Search 스레드가 부족한가
+
+```
+{
+  "nodes": {
+    "5rTkqsyUTYWbnAP_Qsnfqg": {
+      "thread_pool": {
+        "search_worker": {
+          "threads": 7,
+          "queue": 0,
+          "active": 6,
+          "rejected": 0,
+          "largest": 7,
+          "completed": 12659491
+        }
+      }
+    },
+    "_aCeGhv1Rm6BX1NwRgyUSw": {
+      "thread_pool": {
+        "search_worker": {
+          "threads": 7,
+          "queue": 0,
+          "active": 7,
+          "rejected": 0,
+          "largest": 7,
+          "completed": 11675387
+        }
+      }
+    },
+    "IeDd6ZBBT2uEE5h-1kb-5Q": {
+      "thread_pool": {
+        "search_worker": {
+          "threads": 7,
+          "queue": 0,
+          "active": 5,
+          "rejected": 0,
+          "largest": 7,
+          "completed": 12902637
+        }
+      }
+    },
+    "kl7km3ZzSgCNi6j9qYTn8g": {
+      "thread_pool": {
+        "search_worker": {
+          "threads": 7,
+          "queue": 0,
+          "active": 7,
+          "rejected": 0,
+          "largest": 7,
+          "completed": 12306806
+        }
+      }
+    },
+    "oGcERc7FQl2kohdisnhHLw": {
+      "thread_pool": {
+        "search_worker": {
+          "threads": 7,
+          "queue": 0,
+          "active": 7,
+          "rejected": 0,
+          "largest": 7,
+          "completed": 14123871
+        }
+      }
+    }
+  }
+}
+```
+위 결과에서 모든 Search Thread가 작업 중인 것을 확인할 수 있었고, 이러한 근거를 통해 노드를 추가하는 결정을 진행하였습니다.
+
+이때 노드를 1개 추가했을 때 P95 응답 결과가 2배 이상 개선되는 것을 기대값으로 설정하였고, 
+
+최종적으로 노드 5개 기준으로 더 이상 눈에 띄는 성능 개선을 보이지 않아서 노드를 추가하지 않기로 결정했습니다.
+
+_이후 목표치인 P95 2초를 달성하기 위해 시도했던 방법은 3부에 이어서 작성하도록 하겠습니다._

@@ -107,5 +107,41 @@ ILM 설정 이후에는 조건 3개 중 하나라도 만족하면 위와 같이 
 
 코디네이터 노드는 로드밸런싱 요청, 요청 라우팅, 요청 캐싱, 데이터 노드에서 계산된 결과 취합 등 여러 역할을 수행하게 됩니다.
 
+### 3.2 노드 설정 별 부하 테스트
 
+* `Spring Server` : t3.small
+* `Elasticsearch DB` : m5a.2xlarge
+* `Document` : 2500만개
+* `Node` : 4 Data (3 Master 후보)
+* `Shard` : `4 Primary`, `1 Replica`
+
+<img width="600" height="600" alt="image" src="https://github.com/user-attachments/assets/b8fb1122-b077-4862-8d11-dc54f5906e76" />
+
+* `Spring Server` : t3.small
+* `Elasticsearch DB` : m5a.2xlarge
+* `Document` : 5000만개
+* `Node` : 4 Data (3 Master 후보)
+* `Shard` : `4 Primary`, `1 Replica`
+
+<img width="600" height="600" alt="image" src="https://github.com/user-attachments/assets/795eab5f-2287-4932-b123-9922e81abf15" />
+
+위 2번의 테스트는 4개의 Data 노드와 데이터 노드 중 3개의 노드를 Master 후보 노드로 지정하고 테스트를 진행했습니다.
+
+이때 2500만 개의 데이터에서는 P95 2초대의 성능을 확인할 수 있었지만, 역시나 목표치인 5000만개 데이터에서는 P95 9초를 확인했습니다.
+
+* `Spring Server` : t3.small
+* `Elasticsearch DB` : m5a.2xlarge
+* `Document` : 5000만개
+* `Node` : 5 Data (3 Master 후보)
+* `Shard` : `5 Primary`, `1 Replica`
+
+<img width="600" height="600" alt="image" src="https://github.com/user-attachments/assets/f2bf234b-2ce8-4af7-bf95-50d83b50fa9b" />
+
+* `Spring Server` : t3.small
+* `Elasticsearch DB` : m5a.2xlarge(데이터), m5a.xlarge(코디네이트)
+* `Document` : 5000만개
+* `Node` : 5 Data (3 Master 후보) + 2 Coord
+* `Shard` : `5 Primary`, `1 Replica`
+
+<img width="600" height="600" alt="image" src="https://github.com/user-attachments/assets/bc6db68e-7b9f-4b60-9cd6-93c018278795" />
 

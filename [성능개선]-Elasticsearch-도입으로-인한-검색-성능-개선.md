@@ -1,4 +1,4 @@
-## 1. `Elasticsearch` 도입으로 인한 데이터 이관 (Data Migration)
+## 1. Elasticsearch 도입으로 인한 데이터 이관 (Data Migration)
 조회용 DB로 `Elasticsearch`를 도입하게 되면서, 메인 데이터베이스(MySQL)에서 데이터 이관 작업을 진행했습니다.
 
 이 과정을 `전체 색인` 과정이라고 부르기도 합니다.
@@ -144,4 +144,32 @@ thread_pool:
 이러한 문제를 방지하기 위해 `search worker` 수를 고정시키고 `thread queue`를 두어 응답 속도가 느려지더라도 노드가 다운되지 않게 설정이 되어 있다는 것을 알게 되었습니다.
 
 ### 2.4 샤드 설정
+Search worker의 개수가 `fixed`로 정해져 있기 때문에 처리량을 늘리기 위해서는 `스레드의 개수`를 조절할 수 없다는 것을 알게 되었습니다.
+
+이때 할 수 있는 방법이 바로 **샤드의 개수**를 늘려 **병렬 처리**를 하는 것입니다!
+
+분산 처리 시스템인 엘라스틱서치는 여러 대의 노드를 효율적으로 활용하기 위해 데이터를 샤드라는 단위로 나누어 분산 저장을 합니다.
+
+<img width="521" height="245" alt="샤드2개 drawio" src="https://github.com/user-attachments/assets/8ae3f342-ee2f-4d6a-8f8a-778c8eba03f2" />
+
+샤드를 1개 더 추가했을 때 위 구조처럼 검색 스레드가 병렬로 요청을 처리하는 것을 확인할 수 있습니다.
+
+**샤드 종류**
+- `Primary shard`: 데이터 원본 저장
+- `Replica shard`: 데이터 복제본 저장
+
+초기 진행했던 부하 테스트와 동일한 조건에서 Replica, Primary 샤드를 추가한 이후 결과를 확인했습니다.
+
+**테스트 결과**
+- `1 Node`, `1 primary`, `1 replica`
+<img width="1026" height="156" alt="image" src="https://github.com/user-attachments/assets/9d24f365-8d3e-4639-b882-34b5504ca5e9" />
+
+
+<img width="600" height="500" alt="image" src="https://github.com/user-attachments/assets/76f2fd6c-e3f2-41e3-8f23-b786f4c0c6ee" />
+
+- 이전 P(95) = 59s
+- 이후 P(95) = 3.79s
+
+Replica 노드 1개만 추가하더라도 압도적인 성능 차이를 확인할 수 있었습니다.
+이후 프라이머리 샤드도 추가해보았습니다.
 

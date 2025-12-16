@@ -127,7 +127,6 @@ public record SettlementStatsDTO {
 - 통계 데이터 캐싱에 적합한 구조로 개선  
 ## 7. 개선 결과
 ### 7.1 성능 비교
-
 항목 | 개선 전 | 개선 후
 -- | -- | --
 p95 응답 시간 | 최대 60초 | 30ms
@@ -135,6 +134,34 @@ p95 응답 시간 | 최대 60초 | 30ms
 RPS | 6~8/s | 75/s 이상 안정
 DB Connection | 고갈 | 안정
 Dropped Iteration | 다수 | 없음
+
+### 7.2 Redis 캐싱 적용 후
+``` yaml
+checks_total.......: 22503   75.004625/s
+checks_succeeded...: 100.00% 22503 out of 22503
+checks_failed......: 0.00%   0 out of 22503
+
+✓ monthly status 200
+✓ yearly status 200
+✓ daily status 200
+✓ weekly status 200
+
+HTTP
+http_req_duration..............: avg=21.18ms min=10.76ms med=18.41ms max=1.37s p(90)=25.63ms p(95)=30.03ms
+  { expected_response:true }...: avg=21.18ms min=10.76ms med=18.41ms max=1.37s p(90)=25.63ms p(95)=30.03ms
+http_req_failed................: 0.00%  0 out of 22503
+http_reqs......................: 22503  75.004625/s
+
+EXECUTION
+iteration_duration.............: avg=21.34ms min=10.81ms med=18.55ms max=1.37s p(90)=25.83ms p(95)=30.25ms
+iterations.....................: 22503  75.004625/s
+vus............................: 1      min=1          max=12
+vus_max........................: 100    min=100        max=100
+
+NETWORK
+data_received..................: 21 MB  70 kB/s
+data_sent......................: 9.9 MB 33 kB/s
+```
 
 ## 8. 최종 결론
 - 정산 조회는 DB 조회 중심 구조에 적합하지 않은 영역

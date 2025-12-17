@@ -95,7 +95,7 @@ public class SearchLogService {
 
 **인기 검색어 비율 확인**
 
-<img width="430" height="390" alt="image" src="https://github.com/user-attachments/assets/1bf32a5f-7253-448a-bccc-7605e57695b5" />
+<img width="430" height="350" alt="image" src="https://github.com/user-attachments/assets/1bf32a5f-7253-448a-bccc-7605e57695b5" />
 
 N의 값을 변경하면서 캐싱된 검색어의 비율을 `Kibana`를 통해 지속적으로 확인한 결과 N = 8회로 설정할 때 약 **20%** 비율이 됨을 확인할 수 있었습니다.
 

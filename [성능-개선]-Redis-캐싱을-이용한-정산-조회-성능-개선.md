@@ -7,8 +7,8 @@
 - COUNT, SUM 기반 통계 쿼리 포함
 - 동일 조건 조회의 반복 발생  
 
-그 결과, 트래픽이 증가할 수록 응답 지연, DB Connection Pool 고갈, 요청 실패가 연쇄적으로 발생했습니다.  
-본 문서는 정산 조회 API를 기준으로, 성능 병목을 분석하고 Redis 캐싱을 통해 개선한 과정을 정리한 문서입니다.
+그 결과, 트래픽이 증가할 수록 응답 지연 -> DB Connection Pool 고갈 -> 요청 실패가 연쇄적으로 발생했습니다.  
+본 문서는 정산 조회 API를 기준으로, 성능 병목을 분석하고, Redis 캐싱을 통해 개선한 과정을 정리한 문서입니다.
 
 ## 2. 기존 정산 조회 구조
 정산 조회 API는 다음과 같은 흐름으로 동작하고 있었습니다.
@@ -16,7 +16,7 @@
 2. 동일 조건으로 COUNT 쿼리 실행
 3. 통계 정보 계산을 위한 추가 쿼리 실행  
 
-즉, 하나의 요청에 최소 3 ~ 4개의 DB 쿼리가 실행되는 구조였습니다.
+즉, **하나의 요청당 최소 3 ~ 4개의 DB 쿼리가 실행**되는 구조였습니다.
 
 ### 2.1 기존 구조의 특징
 - 모든 요청이 DB 직접 조회
@@ -59,7 +59,8 @@ data_sent......................: 9.2 MB 30 kB/s
 - 요청 실패율 최대 75%
 - k6 테스트 중 dropped iteration 대량 발생
 - Docker 내 MySQL `SHOW FULL PROCESSLIST` 확인 시 대기 쿼리 폭증
-- Hikari Connection Pool 고갈
+- Hikari Connection Pool 고갈  
+
 ## 4. 문제 원인 분석
 ### 4.1 모든 조회가 DB 직접 호출
 - 동일한 날짜 범위
@@ -67,6 +68,29 @@ data_sent......................: 9.2 MB 30 kB/s
 - 동일한 정산 상태  
 -> 조건이 같아도 매번 DB 조회
 ### 4.2 통계 계산 로직의 중복 DB 접근
+``` java
+public SettlementStats calculateStats(
+        Long userId,
+        LocalDate startDate,
+        LocalDate endDate
+) {
+    LocalDateTime start = startDate.atStartOfDay();
+    LocalDateTime end = endDate.plusDays(1).atStartOfDay();
+
+    SettlementStatsDto stats =
+            settlementRepository.findStats(userId, start, end);
+
+    long totalCount = stats.totalCount();
+    long completedCount = stats.completedCount();
+
+    double completedRate = totalCount == 0
+            ? 0.0
+            : Math.round((completedCount * 1000.0 / totalCount)) / 10.0;
+
+    return new SettlementStats(totalCount, completedCount, completedRate);
+}
+```
+
 `calculateStats()` 내부에서 
 - 총 건수
 - 완료 건수
@@ -115,13 +139,23 @@ public interface SettlementStatsProjection {
     Long getCompletedCount();
 }
 ```
-그러나 캐싱 및 안정성을 고려하여 DTO 기반 구조로 전환했습니다.
+실제 데이터가 없는 경우 다음과 같은 오류가 발생했습니다.
+``` sql
+Null return value from advice does not match primitive return type
+SettlementStatsProjection.getTotalCount() returned null
+```
+문제 원인
+- DB 집계 결과가 null인 경우
+- AOP/Proxy 계층에서 예외 발생
+
+### 6.4 DTO기반 통계 구조로 전환
 ``` java
-public record SettlementStatsDTO {
+public record SettlementStatsDTO (
      long totalCount,
      long completedCount
-}
+){}
 ```
+개선 효과  
 - null 반환 이슈 제거
 - Redis 직렬화/역직렬화 안정성 확보
 - 통계 데이터 캐싱에 적합한 구조로 개선  

@@ -39,3 +39,5 @@
 ### 📚 이론 및 기술
 - [[WebSocket & STOMP 원리|[이론]-WebSocket---STOMP-원리]]
 - [[WHY: GenerationType.IDENTITY를 쓰면 Batch-Insert가 안되는 이유|[WHY]-JPA-Hibernate에서-GenerationType.IDENTITY를-쓰면-배치-삽입(Batch-Insert)이-안-되는-이유]]
+- [[스레드 1: 스레드 탄생 이유|[이론]-스레드-1-:-스레드가-탄생한-이유]]
+- [[스레드 2: 스레드가 빠른 이유|[이론]-스레드-2:-왜-스레드는-프로세스보다-빠른가?]]

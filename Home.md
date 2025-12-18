@@ -60,6 +60,7 @@
 - [[WHY: GenerationType.IDENTITY시 bulk insert가 되지 않는 이유|[WHY]-JPA-Hibernate에서-GenerationType.IDENTITY를-쓰면-배치-삽입(Batch-Insert)이-안-되는-이유]]
 - [[Thread 1 : 쓰레드(Thread)의 탄생 배경과 프로세스(Process)|[이론]-스레드-1-:-스레드가-탄생한-이유]]
 - [[Thread 2 : 쓰레드가 빠른이유|[이론]-스레드-2:-왜-스레드는-프로세스보다-빠른가?]]
+- [[Thread 3 : 유저 스레드와 커널 스레드|[이론]-스레드-3:-유저-스레드와-커널-스레드]]
 ---
 
 ## 채팅

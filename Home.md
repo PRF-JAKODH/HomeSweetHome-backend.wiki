@@ -80,6 +80,6 @@
 ---
 ## 🪙 주문&결제 - 안채호
 ### 기능
-
+- [[기능 소개] 주문&결제](https://github.com/PRF-JAKODH/HomeSweetHome-backend/wiki/%EC%A3%BC%EB%AC%B8-%EA%B2%B0%EC%A0%9C)
 ### 개선
 

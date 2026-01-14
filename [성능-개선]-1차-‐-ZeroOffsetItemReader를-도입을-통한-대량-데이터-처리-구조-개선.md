@@ -72,7 +72,7 @@ Rollback for RuntimeException: org.hibernate.LazyInitializationException: failed
 [2025-12-03 08:56:32] DEBUG [Test worker] o.s.b.repeat.support.RepeatTemplate      - Handling exception: org.hibernate.LazyInitializationException, caused by: org.hibernate.LazyInitializationException: failed to lazily initialize a collection of role: com.homesweet.homesweetback.domain.order.entity.Order.orderItems: could not initialize proxy - no Session
 ```
 ### 5.1 발생 지점
-<img width="635" height="279" alt="order" src="https://github.com/user-attachments/assets/d79656ac-ae28-49b9-bad8-1fd120b0d5d8" /><br/>
+<img width="635" height="113" alt="image" src="https://github.com/user-attachments/assets/a02e1350-7e17-4f56-9fbf-93702fc55e82" /><br/>
 ### 5.2 원인 분석 - Spring Batch와 Lazy Loading
 Spring Batch의 Chunk 기반 실행 구조에서는 Reader -> Processor -> Writer가 동일한 영속성 컨텍스트를 공유하지 않습니다.
 - Reader 시점에서 조회된 Order 엔티티는 Processor 시점에 detached 상태

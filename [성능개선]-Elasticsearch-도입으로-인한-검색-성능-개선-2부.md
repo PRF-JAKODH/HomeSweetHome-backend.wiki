@@ -119,7 +119,7 @@ ILM 설정 이후에는 조건 3개 중 하나라도 만족하면 위와 같이 
 
 * `Spring Server` : t3.small
 * `Elasticsearch DB` : m5a.2xlarge
-* `Document` : 5000만개
+* `Document` : 4000만개
 * `Node` : 4 Data (3 Master 후보)
 * `Shard` : `4 Primary`, `1 Replica`
 
@@ -127,11 +127,11 @@ ILM 설정 이후에는 조건 3개 중 하나라도 만족하면 위와 같이 
 
 위 2번의 테스트는 4개의 Data 노드와 데이터 노드 중 3개의 노드를 Master 후보 노드로 지정하고 테스트를 진행했습니다.
 
-이때 2500만 개의 데이터에서는 P95 2초대의 성능을 확인할 수 있었지만, 역시나 목표치인 5000만개 데이터에서는 P95 9초를 확인했습니다.
+이때 2500만 개의 데이터에서는 P95 2초대의 성능을 확인할 수 있었지만, 역시나 목표치인 4000만개 데이터에서는 P95 9초를 확인했습니다.
 
 * `Spring Server` : t3.small
 * `Elasticsearch DB` : m5a.2xlarge
-* `Document` : 5000만개
+* `Document` : 4000만개
 * `Node` : 5 Data (3 Master 후보)
 * `Shard` : `5 Primary`, `1 Replica`
 
@@ -139,13 +139,13 @@ ILM 설정 이후에는 조건 3개 중 하나라도 만족하면 위와 같이 
 
 * `Spring Server` : t3.small
 * `Elasticsearch DB` : m5a.2xlarge(데이터), m5a.xlarge(코디네이트)
-* `Document` : 5000만개
+* `Document` : 4000만개
 * `Node` : 5 Data (3 Master 후보) + 2 Coord
 * `Shard` : `5 Primary`, `1 Replica`
 
 <img width="600" height="600" alt="image" src="https://github.com/user-attachments/assets/bc6db68e-7b9f-4b60-9cd6-93c018278795" />
 
-이후 목표치인 5000만개의 데이터를 처리하기 위해서는 노드의 개수가 더 필요하다고 판단하여 데이터 노드를 5개까지 늘리고 테스트를 진행한 결과 P95 = 4초대 측정되었고,
+이후 목표치인 4000만개의 데이터를 처리하기 위해서는 노드의 개수가 더 필요하다고 판단하여 데이터 노드를 5개까지 늘리고 테스트를 진행한 결과 P95 = 4초대 측정되었고,
 
 이때 CPU 부하를 분산시키기 위해 2대의 코디네이터 노드를 추가하여 테스트한 결과 최종 P95 = 3초대를 확인할 수 있었습니다.
 

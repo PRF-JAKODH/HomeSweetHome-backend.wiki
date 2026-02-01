@@ -62,8 +62,8 @@ Elasticsearch는 하드웨어 조건이 상당히 중요합니다.
 
 **하드웨어 스펙**
 
-* `Spring Server` : m7i.large
-* `Elasticsearch DB` : t3.medium
+* `Spring Server` : t3.medium
+* `Elasticsearch DB` : m7i.large
 * `Document` : 1000만개
 * `Node` : 단일 노드
 * `Shard` : 단일 샤드
